@@ -1,0 +1,12 @@
+[
+  {"name":"Tecnoblog","url":"https://tecnoblog.net/feed/"},
+  {"name":"Canaltech","url":"https://canaltech.com.br/rss/"},
+  {"name":"The Verge","url":"https://www.theverge.com/rss/index.xml"},
+  {"name":"Ars Technica","url":"https://feeds.arstechnica.com/arstechnica/index"},
+  {"name":"The Hacker News","url":"https://feeds.feedburner.com/TheHackersNews"},
+  {"name":"BleepingComputer","url":"https://www.bleepingcomputer.com/feed/"},
+  {"name":"OpenAI News","url":"https://openai.com/news/rss.xml"},
+  {"name":"Hugging Face","url":"https://huggingface.co/blog/feed.xml"},
+  {"name":"GitHub Changelog","url":"https://github.blog/changelog/feed/"},
+  {"name":"Cloudflare Blog","url":"https://blog.cloudflare.com/rss/"}
+]
