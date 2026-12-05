@@ -84,7 +84,7 @@ func TestPublishKeepsEmbedWithinDiscordLimits(t *testing.T) {
 
 	total := discordUnits(e.Title) + discordUnits(e.Description) +
 		discordUnits(e.Author.Name) + discordUnits(e.Footer.Text)
-	for i, field := range e.Fields {
+	for _, field := range e.Fields {
 		checkLimit("field name", field.Name, 256)
 		checkLimit("field value", field.Value, 1024)
 		total += discordUnits(field.Name) + discordUnits(field.Value)
