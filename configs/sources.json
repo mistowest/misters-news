@@ -1,12 +1,562 @@
 [
-  {"name":"Tecnoblog","url":"https://tecnoblog.net/feed/"},
-  {"name":"Canaltech","url":"https://canaltech.com.br/rss/"},
-  {"name":"The Verge","url":"https://www.theverge.com/rss/index.xml"},
-  {"name":"Ars Technica","url":"https://feeds.arstechnica.com/arstechnica/index"},
-  {"name":"The Hacker News","url":"https://feeds.feedburner.com/TheHackersNews"},
-  {"name":"BleepingComputer","url":"https://www.bleepingcomputer.com/feed/"},
-  {"name":"OpenAI News","url":"https://openai.com/news/rss.xml"},
-  {"name":"Hugging Face","url":"https://huggingface.co/blog/feed.xml"},
-  {"name":"GitHub Changelog","url":"https://github.blog/changelog/feed/"},
-  {"name":"Cloudflare Blog","url":"https://blog.cloudflare.com/rss/"}
+  {
+    "name": "Tecnoblog",
+    "url": "https://tecnoblog.net/feed/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 12
+  },
+  {
+    "name": "Canaltech",
+    "url": "https://canaltech.com.br/rss/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 12
+  },
+  {
+    "name": "The Verge",
+    "url": "https://www.theverge.com/rss/index.xml",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "Ars Technica",
+    "url": "https://feeds.arstechnica.com/arstechnica/index",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "The Hacker News",
+    "url": "https://feeds.feedburner.com/TheHackersNews",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 12
+  },
+  {
+    "name": "BleepingComputer",
+    "url": "https://www.bleepingcomputer.com/feed/",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 12
+  },
+  {
+    "name": "OpenAI News",
+    "url": "https://openai.com/news/rss.xml",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "Hugging Face",
+    "url": "https://huggingface.co/blog/feed.xml",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "GitHub Changelog",
+    "url": "https://github.blog/changelog/feed/",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "Cloudflare Blog",
+    "url": "https://blog.cloudflare.com/rss/",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "Krebs on Security",
+    "url": "https://krebsonsecurity.com/feed/",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Dark Reading",
+    "url": "https://www.darkreading.com/rss.xml",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "SecurityWeek",
+    "url": "https://www.securityweek.com/feed/",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "The Record",
+    "url": "https://therecord.media/feed",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "CyberScoop",
+    "url": "https://cyberscoop.com/feed/",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Help Net Security",
+    "url": "https://www.helpnetsecurity.com/feed/",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Security Affairs",
+    "url": "https://securityaffairs.com/feed",
+    "category": "cybersecurity",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Schneier on Security",
+    "url": "https://www.schneier.com/feed/atom/",
+    "category": "cybersecurity",
+    "type": "expert",
+    "enabled": true,
+    "max_items": 5
+  },
+  {
+    "name": "CISA Advisories",
+    "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "Google DeepMind",
+    "url": "https://deepmind.google/blog/rss.xml",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Google Research",
+    "url": "https://research.google/blog/rss/",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Mistral AI",
+    "url": "https://mistral.ai/news/rss",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "NVIDIA Blog",
+    "url": "https://blogs.nvidia.com/feed/",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "AWS Machine Learning",
+    "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Microsoft Research",
+    "url": "https://www.microsoft.com/en-us/research/feed/",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Apple Machine Learning Research",
+    "url": "https://machinelearning.apple.com/rss.xml",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Ollama",
+    "url": "https://ollama.com/blog/rss.xml",
+    "category": "ai",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "MarkTechPost",
+    "url": "https://www.marktechpost.com/feed/",
+    "category": "ai",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Simon Willison",
+    "url": "https://simonwillison.net/atom/everything/",
+    "category": "ai",
+    "type": "expert",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Phoronix",
+    "url": "https://www.phoronix.com/rss.php",
+    "category": "linux",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 10
+  },
+  {
+    "name": "LWN.net",
+    "url": "https://lwn.net/headlines/rss",
+    "category": "linux",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "OMG! Ubuntu!",
+    "url": "https://www.omgubuntu.co.uk/feed",
+    "category": "linux",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "It's FOSS",
+    "url": "https://itsfoss.com/feed/",
+    "category": "linux",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "DistroWatch",
+    "url": "https://distrowatch.com/news/dw.xml",
+    "category": "linux",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Arch Linux News",
+    "url": "https://archlinux.org/feeds/news/",
+    "category": "linux",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "FreeBSD News",
+    "url": "https://www.freebsd.org/feeds/news.xml",
+    "category": "linux",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Go Blog",
+    "url": "https://go.dev/blog/feed.atom",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Rust Blog",
+    "url": "https://blog.rust-lang.org/feed.xml",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Python Insider",
+    "url": "https://blog.python.org/feeds/posts/default?alt=rss",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "GitHub Blog",
+    "url": "https://github.blog/feed/",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "GitLab Blog",
+    "url": "https://about.gitlab.com/atom.xml",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "InfoQ",
+    "url": "https://feed.infoq.com/",
+    "category": "development",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Mozilla Hacks",
+    "url": "https://hacks.mozilla.org/feed/",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Stack Overflow Blog",
+    "url": "https://stackoverflow.blog/feed/",
+    "category": "development",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "AWS News Blog",
+    "url": "https://aws.amazon.com/blogs/aws/feed/",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Google Cloud Blog",
+    "url": "https://cloudblog.withgoogle.com/rss/",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Docker Blog",
+    "url": "https://www.docker.com/blog/feed/",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Kubernetes Blog",
+    "url": "https://kubernetes.io/feed.xml",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "HashiCorp Blog",
+    "url": "https://www.hashicorp.com/blog/feed.xml",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Grafana Labs",
+    "url": "https://grafana.com/blog/index.xml",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "PostgreSQL News",
+    "url": "https://www.postgresql.org/news.rss",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Tom's Hardware",
+    "url": "https://www.tomshardware.com/feeds.xml",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/rss/news",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "PCWorld",
+    "url": "https://www.pcworld.com/feed",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "ServeTheHome",
+    "url": "https://www.servethehome.com/feed/",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Olhar Digital",
+    "url": "https://olhardigital.com.br/feed/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "G1 Tecnologia",
+    "url": "https://g1.globo.com/rss/g1/tecnologia/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "MacMagazine",
+    "url": "https://macmagazine.com.br/feed/",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Adrenaline",
+    "url": "https://www.adrenaline.com.br/feed/",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Xataka",
+    "url": "https://www.xataka.com/feedburner.xml",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Genbeta",
+    "url": "https://www.genbeta.com/feedburner.xml",
+    "category": "development",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Hipertextual",
+    "url": "https://hipertextual.com/feed/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "IEEE Spectrum",
+    "url": "https://spectrum.ieee.org/feeds/feed.rss",
+    "category": "science",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "NASA",
+    "url": "https://www.nasa.gov/feed/",
+    "category": "science",
+    "type": "official",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "ScienceDaily Computer Science",
+    "url": "https://www.sciencedaily.com/rss/computers_math/computer_science.xml",
+    "category": "science",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "Quanta Magazine",
+    "url": "https://www.quantamagazine.org/feed/",
+    "category": "science",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Phys.org Technology",
+    "url": "https://phys.org/rss-feed/technology-news/",
+    "category": "science",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 8
+  },
+  {
+    "name": "GIS Lounge",
+    "url": "https://www.gislounge.com/feed/",
+    "category": "geotechnology",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Geoawesomeness",
+    "url": "https://geoawesomeness.com/feed/",
+    "category": "geotechnology",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Esri ArcGIS Blog",
+    "url": "https://www.esri.com/arcgis-blog/feed/",
+    "category": "geotechnology",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  }
 ]

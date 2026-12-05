@@ -1,95 +1,70 @@
 # MisTers News
 
-Sistema de coleta e publicação automática de notícias de tecnologia em quatro canais do Discord, desenvolvido em Go com RSS/Atom, SQLite e Discord Webhooks. Não utiliza bot token, Gateway ou intents.
-
-## Destinos por idioma
-
-Cada idioma possui seu próprio webhook e canal:
-
-| Idioma | Variável de ambiente | Destino |
-|---|---|---|
-| Português brasileiro | `DISCORD_WEBHOOK_PT_BR` | Canal PT-BR |
-| Inglês | `DISCORD_WEBHOOK_EN` | Canal EN |
-| Espanhol | `DISCORD_WEBHOOK_ES` | Canal ES |
-| Não identificado/outros | `DISCORD_WEBHOOK_OTHER` | Canal Other |
-
-O sistema classifica cada notícia e publica somente no webhook correspondente. Idiomas não identificados ou não suportados são enviados para `other`.
+Agregador de notícias tecnológicas em Go. Coleta RSS/Atom, classifica idioma, assunto e prioridade, remove duplicatas, armazena no SQLite e publica em quatro canais Discord por meio de webhooks. Não utiliza bot token, Gateway ou intents.
 
 ## Recursos
 
-- 10 fontes RSS/Atom iniciais: Tecnoblog, Canaltech, The Verge, Ars Technica, The Hacker News, BleepingComputer, OpenAI News, Hugging Face, GitHub Changelog e Cloudflare Blog.
-- Coleta periódica (padrão: 5 minutos).
-- Deduplicação persistente por URL com SQLite.
-- Classificação local heurística em `pt-BR`, `en`, `es` e `other`.
-- Quatro webhooks independentes, um por canal.
-- Publicação sequencial com intervalo configurável e controle de 429 por webhook.
-- Embed com link da notícia, fonte, idioma e destaque visual para termos críticos.
-- Docker Compose.
+- Catálogo inicial ampliado para 70 fontes, incluindo jornalismo, blogs oficiais e especialistas.
+- Nove categorias: tecnologia geral, cibersegurança, IA, desenvolvimento, infraestrutura, Linux/open source, hardware, ciência/engenharia e geotecnologia.
+- Classificação local de idioma, assunto, tags, prioridade e pontuação de relevância.
+- Deduplicação por URL e similaridade lexical de títulos recentes.
+- Priorização da fila por score e data.
+- Controle por fonte: ativar/desativar e limitar itens por ciclo.
+- Migração automática do SQLite, preservando registros existentes.
 
-> A detecção de idioma é heurística local, sem API de IA ou tradução. Manchetes curtas, nomes próprios e textos mistos podem cair em `other`.
+## Destinos por idioma
 
-## Configuração local
+- Português brasileiro: DISCORD_WEBHOOK_PT_BR
+- Inglês: DISCORD_WEBHOOK_EN
+- Espanhol: DISCORD_WEBHOOK_ES
+- Não identificado/outros: DISCORD_WEBHOOK_OTHER
 
-```bash
-git clone https://github.com/mistowest/misters-news.git
-cd misters-news
-cp .env.example .env
-nano .env
-```
+A distribuição por assunto ainda não está vinculada a canais específicos. Todas as categorias seguem para o webhook do idioma detectado. Assim você pode decidir depois quais canais temáticos criar e como rotear cada assunto.
 
-Preencha os quatro webhooks no arquivo `.env`:
+## Categorias
 
-```env
-DISCORD_WEBHOOK_PT_BR=
-DISCORD_WEBHOOK_EN=
-DISCORD_WEBHOOK_ES=
-DISCORD_WEBHOOK_OTHER=
+- general: tecnologia geral, mercado e empresas.
+- cybersecurity: segurança, vulnerabilidades e incidentes.
+- ai: inteligência artificial e machine learning.
+- development: programação e engenharia de software.
+- infrastructure: cloud, servidores, DevOps e bancos de dados.
+- linux: Linux, BSD e software livre.
+- hardware: CPUs, GPUs, chips e dispositivos.
+- science: ciência, engenharia, espaço e pesquisa.
+- geotechnology: GIS, sensoriamento remoto e observação da Terra.
 
-POLL_INTERVAL=5m
-PUBLISH_INTERVAL=1200ms
-DATABASE_PATH=./data/misters-news.db
-SOURCES_PATH=./configs/sources.json
-HTTP_TIMEOUT=20s
-```
+## Configuração
 
-O programa carrega automaticamente o `.env` do diretório atual e não sobrescreve variáveis já exportadas no ambiente. Os quatro webhooks são obrigatórios.
+Clone o repositório, copie .env.example para .env e preencha os quatro webhooks. Nunca publique o arquivo .env.
 
-Execute:
+Variáveis adicionais:
+- POLL_INTERVAL: intervalo de coleta (padrão 5m).
+- PUBLISH_INTERVAL: intervalo entre publicações (padrão 1200ms).
+- DATABASE_PATH: caminho do SQLite.
+- SOURCES_PATH: caminho do catálogo de fontes.
+- HTTP_TIMEOUT: timeout HTTP.
 
-```bash
-go mod tidy
-go test ./...
-go run ./cmd/misters-news
-```
+Execução local: go mod tidy, go test ./... e go run ./cmd/misters-news.
 
-## Docker
+Docker: docker compose up -d --build. Logs: docker compose logs -f. O SQLite permanece persistido no diretório ./data.
 
-```bash
-cp .env.example .env
-# Configure os quatro webhooks no .env
-docker compose up -d --build
-docker compose logs -f
-```
+## Gerenciar fontes
 
-O banco SQLite fica persistido em `./data`.
+Edite configs/sources.json. Cada fonte possui name, url, category, type, enabled e max_items.
 
-## Fontes RSS/Atom
+- enabled: habilita ou desabilita a fonte.
+- max_items: máximo de itens considerados por ciclo.
+- category: categoria padrão caso o classificador não encontre sinais suficientes.
+- type: official, editorial ou expert.
 
-Edite `configs/sources.json`. Cada entrada precisa de `name` e `url`:
+As fontes são candidatas de integração e podem mudar de URL, formato ou disponibilidade. O coletor registra falhas por fonte e continua com as demais. Recomenda-se revisar os feeds periodicamente e desativar os que falharem continuamente.
 
-```json
-{"name":"Nome da fonte","url":"https://exemplo.com/feed.xml"}
-```
+## Classificação e relevância
+
+A classificação é heurística e local, sem tradução ou API externa. A prioridade pode ser normal, high ou critical. O score varia de 0 a 100. Isso é triagem automática, não uma avaliação editorial infalível. Títulos curtos e conteúdo ambíguo podem receber categorias genéricas.
+
+A deduplicação semântica é uma aproximação lexical: compara títulos armazenados nas últimas 36 horas e descarta correspondências com similaridade elevada. Ela reduz republicações entre veículos, mas não identifica todas as paráfrases.
 
 ## Segurança
 
-- Nunca envie `.env` ao Git nem compartilhe URLs de webhook: cada URL funciona como credencial de publicação no canal correspondente.
-- Se um webhook for exposto, exclua-o e gere outro no Discord.
-- O banco SQLite armazena metadados das notícias, não credenciais.
-
-## Limitações conhecidas
-
-- A classificação de idioma é lexical e pode errar em títulos curtos ou conteúdo multilíngue.
-- `other` é o destino de fallback para textos sem sinais suficientes de português, inglês ou espanhol.
-- A classificação de alerta é baseada em termos, não em análise semântica.
-- Feeds podem mudar de URL, formato ou disponibilidade; falhas de uma fonte não interrompem as demais.
+Webhooks são credenciais. Não compartilhe suas URLs; se um webhook for exposto, revogue-o e gere outro no Discord. O banco armazena notícias e metadados, não credenciais.
