@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/mistowest/misters-news/internal/model"
+	"github.com/mistowest/misters-news/internal/trends"
 	_ "modernc.org/sqlite"
 )
 
@@ -33,6 +34,11 @@ func Open(path string) (*Store, error) {
 	if _, err := db.Exec(schema); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("criar schema SQLite em %q (verifique se o diretório e o arquivo permitem escrita): %w", path, err)
+	}
+	trendSchema := "CREATE TABLE IF NOT EXISTS trend_snapshots (id INTEGER PRIMARY KEY AUTOINCREMENT,topic TEXT NOT NULL,category TEXT NOT NULL,score INTEGER NOT NULL,mentions INTEGER NOT NULL,sources TEXT NOT NULL,summary TEXT NOT NULL DEFAULT '',url TEXT NOT NULL DEFAULT '',observed_at DATETIME NOT NULL); CREATE INDEX IF NOT EXISTS idx_trend_snapshots_time ON trend_snapshots(observed_at DESC); CREATE TABLE IF NOT EXISTS trend_reports (id INTEGER PRIMARY KEY AUTOINCREMENT,published_at DATETIME NOT NULL);"
+	if _, err := db.Exec(trendSchema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("criar tabelas de tendências no SQLite: %w", err)
 	}
 
 	for name, definition := range map[string]string{
@@ -175,5 +181,59 @@ func (s *Store) Pending(limit int) ([]model.News, error) {
 
 func (s *Store) MarkPublished(id int64) error {
 	_, err := s.db.Exec("UPDATE news SET status='published' WHERE id=?", id)
+	return err
+}
+
+// LatestTrendScores returns the scores from the most recent complete collection.
+func (s *Store) LatestTrendScores() (map[string]int, error) {
+	rows, err := s.db.Query("SELECT topic, score FROM trend_snapshots WHERE observed_at=(SELECT MAX(observed_at) FROM trend_snapshots)")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	scores := make(map[string]int)
+	for rows.Next() {
+		var topic string
+		var score int
+		if err := rows.Scan(&topic, &score); err != nil {
+			return nil, err
+		}
+		scores[topic] = score
+	}
+	return scores, rows.Err()
+}
+
+// SaveTrendSnapshot persists a complete trend collection and retains 45 days.
+func (s *Store) SaveTrendSnapshot(items []trends.Topic) error {
+	if len(items) == 0 {
+		return nil
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		_, err = tx.Exec("INSERT INTO trend_snapshots(topic,category,score,mentions,sources,summary,url,observed_at) VALUES(?,?,?,?,?,?,?,?)",
+			item.Name, item.Category, item.Score, item.Mentions, strings.Join(item.Sources, ", "), item.Summary, item.URL, item.Observed.UTC())
+		if err != nil {
+			tx.Rollback()
+			return err
+		}
+	}
+	if _, err = tx.Exec("DELETE FROM trend_snapshots WHERE observed_at < ?", time.Now().UTC().Add(-45*24*time.Hour)); err != nil {
+		tx.Rollback()
+		return err
+	}
+	return tx.Commit()
+}
+
+func (s *Store) TrendReportDue(interval time.Duration) (bool, error) {
+	var recent int
+	err := s.db.QueryRow("SELECT COUNT(*) FROM trend_reports WHERE published_at >= ?", time.Now().UTC().Add(-interval)).Scan(&recent)
+	return recent == 0, err
+}
+
+func (s *Store) MarkTrendReportPublished() error {
+	_, err := s.db.Exec("INSERT INTO trend_reports(published_at) VALUES(?)", time.Now().UTC())
 	return err
 }

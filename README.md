@@ -119,6 +119,31 @@ Para uma instalação nova, basta configurar os webhooks no ambiente do Dokploy 
 
 O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Monitore o consumo com `docker stats misters-news`. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
 
+## Tech Trends — monitoramento de tendências
+
+O módulo Tech Trends funciona de forma independente do coletor RSS de notícias e não altera o intervalo de coleta tradicional.
+
+Fontes monitoradas:
+- Hacker News (front page via Algolia API).
+- GitHub (repositórios recentes com crescimento de estrelas).
+- Hugging Face (modelos em alta).
+- DEV Community (artigos populares).
+- Lobsters (RSS).
+- Reddit (feeds públicos de tecnologia, programação e machine learning).
+- Google Trends (feed de tendências de pesquisa, filtrado pela taxonomia tecnológica).
+
+Os sinais são agrupados em assuntos como AI Agents, LLMs, IA generativa, cibersegurança, Rust, Python, JavaScript/TypeScript, WebAssembly, Kubernetes, cloud, Linux, open source, bancos de dados, GPUs, computação quântica, passkeys, criptografia pós-quântica, robótica e tecnologia espacial.
+
+O Trend Score (0–100) combina diversidade de fontes independentes, volume de menções e popularidade disponível em cada fonte. É um indicador heurístico de atenção, não uma previsão nem uma métrica universal. A variação em relação à coleta anterior é exibida como novo, alta, queda ou estável.
+
+Os snapshots são persistidos no SQLite e mantidos por 45 dias. O relatório consolidado apresenta até 10 assuntos e é publicado no intervalo configurado. **Todas as publicações de tendências usam exclusivamente `DISCORD_WEBHOOK_GENERAL`**, sem webhook ou canal adicional. O relatório padrão é enviado a cada 6 horas; a coleta ocorre a cada 30 minutos.
+
+Variáveis:
+- `TREND_INTERVAL`: intervalo independente de coleta de tendências (padrão `30m`).
+- `TREND_REPORT_INTERVAL`: intervalo entre relatórios no Discord (padrão `6h`).
+
+As fontes externas podem impor limites, mudar endpoints ou ficar indisponíveis. O módulo continua coletando das demais fontes; se todas falharem, o ciclo registra erro e tenta novamente no próximo intervalo.
+
 ## Gerenciar fontes
 
 Edite `configs/sources.json`. Cada fonte possui `name`, `url`, `category`, `type`, `enabled` e `max_items`.
