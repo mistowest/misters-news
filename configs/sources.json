@@ -889,7 +889,7 @@
   },
   {
     "name": "QGIS Blog",
-    "url": "https://blog.qgis.org/feed/",
+    "url": "https://blog.qgis.org/index.xml",
     "category": "geotechnology",
     "type": "official",
     "enabled": true,
