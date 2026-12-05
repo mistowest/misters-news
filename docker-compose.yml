@@ -22,24 +22,25 @@ services:
         bind:
           create_host_path: true
 
-    # O processo não precisa gravar na camada raiz do container.
+    # O entrypoint inicia como root apenas para corrigir a propriedade
+    # do volume persistente. O processo Go roda como UID/GID 10001.
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
 
-    # Reduz a superfície de ataque.
-    user: "10001:10001"
     cap_drop:
       - ALL
+    cap_add:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
     security_opt:
       - no-new-privileges:true
 
-    # Limites conservadores para um serviço leve de coleta RSS.
     cpus: 0.75
     mem_limit: 384m
     pids_limit: 64
 
-    # Evita crescimento ilimitado dos logs JSON do Docker.
     logging:
       driver: json-file
       options:

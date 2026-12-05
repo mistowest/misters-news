@@ -7,7 +7,7 @@ Agregador de notícias tecnológicas em Go. Coleta RSS/Atom, classifica idioma, 
 - Catálogo com mais de 120 fontes de notícias, blogs oficiais, laboratórios, comunidades e especialistas.
 - 17 categorias temáticas com canais Discord independentes.
 - Classificação local de idioma, assunto, tags, prioridade e pontuação de relevância.
-- Idioma identificado automaticamente e destacado na embed: 🇧🇷 Português (Brasil), 🇺🇸 English, 🇪🇸 Español ou 🌐 não identificado.
+- Idioma identificado automaticamente e destacado na embed: Português (Brasil), English, Español ou não identificado.
 - Cor visual própria por categoria; prioridade e relevância aparecem em campos separados.
 - Imagem de destaque extraída de RSS/Atom (Media RSS, enclosure e imagens HTML do conteúdo).
 - Fallback Open Graph/Twitter Card quando o feed não fornece imagem; limitado a 8 consultas por ciclo e timeout de 2,5 segundos por página.
@@ -47,16 +47,16 @@ Cada embed apresenta categoria no cabeçalho, título clicável, resumo, idioma 
 
 ### Como as imagens são obtidas
 
-1. O coletor procura imagens no próprio feed: Media RSS, enclosure e tags `img` do conteúdo RSS/Atom.
-2. Se o feed não trouxer imagem, o sistema tenta ler `og:image` ou `twitter:image` da página original.
+1. O coletor procura imagens no próprio feed: Media RSS, enclosure e tags img do conteúdo RSS/Atom.
+2. Se o feed não trouxer imagem, o sistema tenta ler og:image ou twitter:image da página original.
 3. A busca Open Graph é limitada a 8 páginas por ciclo, com timeout de 2,5 segundos e resposta limitada a 512 KiB para não sobrecarregar a VPS.
 4. Se nenhuma imagem estiver disponível, a notícia é publicada no layout padrão. A imagem é opcional e nunca impede a publicação.
 
-O endereço da imagem é armazenado no SQLite. A migração da coluna `image_url` é automática e preserva o banco já existente.
+O endereço da imagem é armazenado no SQLite. A migração da coluna image_url é automática e preserva o banco já existente.
 
 ## Configuração
 
-Clone o repositório, copie `.env.example` para `.env` e preencha os 17 webhooks. Nunca publique o arquivo `.env`.
+Clone o repositório, copie .env.example para .env e preencha os 17 webhooks. Nunca publique o arquivo .env.
 
 Variáveis adicionais:
 - `POLL_INTERVAL`: intervalo de coleta (padrão 5m).
@@ -69,16 +69,15 @@ Execução local: `go mod download`, `go test ./...` e `go run ./cmd/misters-new
 
 ## Docker e Docker Compose
 
-A imagem usa build multi-stage: o Go é compilado em uma etapa separada e a imagem final contém apenas o binário, certificados CA e dados de fuso horário. O processo executa como UID/GID `10001`, com filesystem raiz somente leitura, remoção de capabilities, `no-new-privileges`, limite de CPU/memória/PIDs e rotação de logs. O contexto de build exclui `.env`, Git e o banco local por meio de `.dockerignore`.
+A imagem usa build multi-stage: o Go é compilado em uma etapa separada e a imagem final contém apenas o binário, certificados CA e dados de fuso horário. O processo principal roda como UID/GID `10001`, com filesystem raiz somente leitura, remoção de capabilities desnecessárias, `no-new-privileges`, limites de CPU/memória/PIDs e rotação de logs.
 
-Antes do primeiro deploy ou após a migração para o usuário não-root, prepare o diretório persistente:
+### SQLite e permissões do volume
 
-```bash
-mkdir -p data
-sudo chown -R 10001:10001 data
-```
+O banco é persistido em `./data/misters-news.db`, montado em `/app/data`. O entrypoint começa como root somente durante a preparação do volume: ajusta a propriedade do diretório do banco e dos arquivos SQLite existentes (banco, WAL e SHM), depois troca imediatamente para UID/GID `10001` antes de iniciar o processo Go. Isso corrige o caso comum em que o Dorkploy cria o bind mount como root e o processo não-root não consegue criar ou abrir o banco.
 
-O diretório `./data` é um bind mount para preservar o banco SQLite no host. Não apague esse diretório durante atualizações.
+O entrypoint não remove nem recria o banco. Não apague `./data` durante atualizações. O container mantém o filesystem raiz somente leitura; a escrita fica restrita ao volume persistente e ao tmpfs de `/tmp`.
+
+Se o volume estiver em um armazenamento NFS, CIFS ou com política de permissões que impeça `chown` dentro do container, a inicialização informará a falha no log. Nesse caso, ajuste a propriedade/permissão do diretório no host/Dorkploy para UID/GID `10001`.
 
 Para construir e iniciar:
 
@@ -91,12 +90,11 @@ Para atualizar uma instalação existente:
 
 ```bash
 git pull origin main
-sudo chown -R 10001:10001 data
 docker compose up -d --build
 docker compose logs -f --tail=100
 ```
 
-O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Esses limites são valores iniciais conservadores; monitore o consumo real com `docker stats misters-news` e ajuste se houver reinícios por falta de memória. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
+O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Monitore o consumo com `docker stats misters-news` e ajuste se houver reinícios por falta de memória. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
 
 ## Gerenciar fontes
 
