@@ -73,11 +73,28 @@ A imagem usa build multi-stage: o Go é compilado em uma etapa separada e a imag
 
 ### SQLite e permissões do volume
 
-O banco é persistido em `./data/misters-news.db`, montado em `/app/data`. O entrypoint começa como root somente durante a preparação do volume: ajusta a propriedade do diretório do banco e dos arquivos SQLite existentes (banco, WAL e SHM), depois troca imediatamente para UID/GID `10001` antes de iniciar o processo Go. Isso corrige o caso comum em que o Dorkploy cria o bind mount como root e o processo não-root não consegue criar ou abrir o banco.
+O banco é persistido em `./data/misters-news.db`, montado em `/app/data`. A aplicação roda diretamente como UID/GID `10001:10001`, sem iniciar como root, sem `su-exec` e sem depender das chamadas `setgroups()` ou de capabilities adicionais.
 
-O entrypoint não remove nem recria o banco. Não apague `./data` durante atualizações. O container mantém o filesystem raiz somente leitura; a escrita fica restrita ao volume persistente e ao tmpfs de `/tmp`.
+**Antes do primeiro deploy ou após migrar de uma versão anterior**, o diretório persistente no host precisa pertencer ao UID/GID `10001:10001`. Execute no host Docker/Dorkploy, ajustando o caminho para o diretório real usado pelo volume:
 
-Se o volume estiver em um armazenamento NFS, CIFS ou com política de permissões que impeça `chown` dentro do container, a inicialização informará a falha no log. Nesse caso, ajuste a propriedade/permissão do diretório no host/Dorkploy para UID/GID `10001`.
+```bash
+mkdir -p /caminho/real/do/projeto/data
+chown -R 10001:10001 /caminho/real/do/projeto/data
+chmod 0750 /caminho/real/do/projeto/data
+```
+
+Se o diretório já for `./data` no diretório do projeto, execute os comandos a partir dele:
+
+```bash
+mkdir -p ./data
+chown -R 10001:10001 ./data
+chmod 0750 ./data
+```
+
+O `chown` deve ser feito no host, não no console do container. Em instalações rootless, NFS ou CIFS, o administrador do armazenamento pode precisar mapear o UID/GID corretamente. Não apague nem recrie `./data` durante atualizações: o banco SQLite existente é preservado.
+
+O container mantém o filesystem raiz somente leitura; a escrita fica restrita ao volume persistente e ao tmpfs de `/tmp`. O Compose remove todas as capabilities e mantém `no-new-privileges`.
+
 
 Para construir e iniciar:
 

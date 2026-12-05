@@ -22,18 +22,15 @@ services:
         bind:
           create_host_path: true
 
-    # O entrypoint inicia como root apenas para corrigir a propriedade
-    # do volume persistente. O processo Go roda como UID/GID 10001.
+    # O processo roda diretamente como UID/GID 10001.
+    # O diretório ./data no host deve pertencer a esse UID/GID.
+    user: "10001:10001"
     read_only: true
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=16m
 
     cap_drop:
       - ALL
-    cap_add:
-      - CHOWN
-      - DAC_OVERRIDE
-      - FOWNER
     security_opt:
       - no-new-privileges:true
 
