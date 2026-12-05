@@ -1,7 +1,8 @@
 package collector
 
 import (
- "strings"\n "encoding/xml"
+ "strings"
+ "encoding/xml"
  "testing"
 )
 
