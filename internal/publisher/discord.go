@@ -19,7 +19,7 @@ type embed struct{Title string `json:"title"`;URL string `json:"url"`;Descriptio
 type embedField struct{Name string `json:"name"`;Value string `json:"value"`;Inline bool `json:"inline"`}
 type footer struct{Text string `json:"text"`}
 type payload struct{Embeds []embed `json:"embeds"`}
-var categoryNames=map[string]string{"general":"Tecnologia geral","cybersecurity":"Cibersegurança","ai":"Inteligência artificial","development":"Desenvolvimento","infrastructure":"Infraestrutura","linux":"Linux e open source","hardware":"Hardware","science":"Ciência e engenharia","geotechnology":"Geotecnologia"}
+var categoryNames=map[string]string{"general":"Tecnologia geral","cybersecurity":"Cibersegurança","ai":"Inteligência artificial","development":"Desenvolvimento","infrastructure":"Infraestrutura","linux":"Linux e open source","hardware":"Hardware","science":"Ciência e engenharia","geotechnology":"Geotecnologia","mobile":"Dispositivos móveis","startups":"Startups e negócios","telecom":"Telecomunicações","privacy":"Privacidade e direitos digitais","data":"Dados e bancos de dados","gaming":"Games e desenvolvimento de jogos","space":"Espaço e exploração espacial","robotics":"Robótica e automação"}
 func(p *Publisher)Publish(ctx context.Context,n model.News)error{
  if !p.lastSent.IsZero()&&p.interval>0{wait:=time.Until(p.lastSent.Add(p.interval));if wait>0{timer:=time.NewTimer(wait);defer timer.Stop();select{case<-ctx.Done():return ctx.Err();case<-timer.C:}}}
  color:=0x5865F2;switch n.Priority{case"critical":color=0xED4245;case"high":color=0xFEE75C}

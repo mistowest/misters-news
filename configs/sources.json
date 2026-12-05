@@ -558,5 +558,429 @@
     "type": "official",
     "enabled": true,
     "max_items": 6
+  },
+  {
+    "name": "TechCrunch",
+    "url": "https://techcrunch.com/feed/",
+    "category": "startups",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Wired",
+    "url": "https://www.wired.com/feed/rss",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Engadget",
+    "url": "https://www.engadget.com/rss.xml",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "ZDNET",
+    "url": "https://www.zdnet.com/rss/all/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "CNET",
+    "url": "https://www.cnet.com/rss/all/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "The Register",
+    "url": "https://www.theregister.com/headlines.atom",
+    "category": "infrastructure",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Techmeme",
+    "url": "https://www.techmeme.com/feed.xml",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Slashdot",
+    "url": "https://rss.slashdot.org/Slashdot/slashdotMain",
+    "category": "development",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Neowin",
+    "url": "https://www.neowin.net/news/rss/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "TechRadar",
+    "url": "https://www.techradar.com/feeds.xml",
+    "category": "hardware",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Gizmodo",
+    "url": "https://gizmodo.com/feed",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Mashable",
+    "url": "https://mashable.com/feeds/rss/all",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "MIT Technology Review",
+    "url": "https://www.technologyreview.com/feed/",
+    "category": "science",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "9to5Mac",
+    "url": "https://9to5mac.com/feed/",
+    "category": "mobile",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "9to5Google",
+    "url": "https://9to5google.com/feed/",
+    "category": "mobile",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "XDA Developers",
+    "url": "https://www.xda-developers.com/feed/",
+    "category": "mobile",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Android Authority",
+    "url": "https://www.androidauthority.com/feed/",
+    "category": "mobile",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "AppleInsider",
+    "url": "https://appleinsider.com/rss/news/",
+    "category": "mobile",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Daring Fireball",
+    "url": "https://daringfireball.net/feeds/main",
+    "category": "mobile",
+    "type": "expert",
+    "enabled": true,
+    "max_items": 3
+  },
+  {
+    "name": "Showmetech",
+    "url": "https://www.showmetech.com.br/feed/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Meio Bit",
+    "url": "https://meiobit.com/feed/",
+    "category": "general",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Mobile Time",
+    "url": "https://mobiletime.com.br/feed/",
+    "category": "telecom",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Startups.com.br",
+    "url": "https://startups.com.br/feed/",
+    "category": "startups",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Convergência Digital",
+    "url": "https://convergenciadigital.com.br/feed/",
+    "category": "telecom",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "TabNews",
+    "url": "https://www.tabnews.com.br/recentes/rss",
+    "category": "development",
+    "type": "community",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "DEV Community",
+    "url": "https://dev.to/feed",
+    "category": "development",
+    "type": "community",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "freeCodeCamp",
+    "url": "https://www.freecodecamp.org/news/rss/",
+    "category": "development",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Hackaday",
+    "url": "https://hackaday.com/blog/feed/",
+    "category": "robotics",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "PortSwigger Research",
+    "url": "https://portswigger.net/research/rss",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "SANS Internet Storm Center",
+    "url": "https://isc.sans.edu/rssfeed_full.xml",
+    "category": "cybersecurity",
+    "type": "expert",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Zero Day Initiative Advisories",
+    "url": "https://www.zerodayinitiative.com/rss/published",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Microsoft Security Response Center",
+    "url": "https://api.msrc.microsoft.com/update-guide/rss",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "CERT-EU Advisories",
+    "url": "https://cert.europa.eu/publications/security-advisories-rss",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Ubuntu Security Notices",
+    "url": "https://ubuntu.com/security/notices/rss.xml",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "FIRST.org Blog",
+    "url": "https://www.first.org/blog/rss.xml",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 3
+  },
+  {
+    "name": "Australian Cyber Security Centre",
+    "url": "https://www.cyber.gov.au/rss/advisories",
+    "category": "cybersecurity",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "EFF Updates",
+    "url": "https://www.eff.org/rss/updates.xml",
+    "category": "privacy",
+    "type": "advocacy",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Mozilla Privacy & Security",
+    "url": "https://blog.mozilla.org/en/category/privacy-security/feed/",
+    "category": "privacy",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "CNCF Blog",
+    "url": "https://www.cncf.io/feed/",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Red Hat Blog",
+    "url": "https://www.redhat.com/en/rss/blog",
+    "category": "infrastructure",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Fedora Magazine",
+    "url": "https://fedoramagazine.org/feed/",
+    "category": "linux",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "QGIS Blog",
+    "url": "https://blog.qgis.org/feed/",
+    "category": "geotechnology",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Planet OSGeo",
+    "url": "https://planet.osgeo.org/atom.xml",
+    "category": "geotechnology",
+    "type": "community",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Copernicus Sentinel Data Updates",
+    "url": "https://dataspace.copernicus.eu/rss/sentinel-data-filtered.xml?satellite=Sentinel-2",
+    "category": "geotechnology",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Copernicus Land Monitoring Service",
+    "url": "https://dataspace.copernicus.eu/rss/copernicus-land-monitoring-service.xml",
+    "category": "geotechnology",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "arXiv Artificial Intelligence",
+    "url": "https://export.arxiv.org/rss/cs.AI",
+    "category": "ai",
+    "type": "research",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "arXiv Machine Learning",
+    "url": "https://export.arxiv.org/rss/cs.LG",
+    "category": "ai",
+    "type": "research",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Space.com",
+    "url": "https://www.space.com/feeds/all",
+    "category": "space",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "ESA Space Science",
+    "url": "https://www.esa.int/rssfeed/Our_Activities/Space_Science",
+    "category": "space",
+    "type": "official",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Game Developer",
+    "url": "https://www.gamedeveloper.com/rss.xml",
+    "category": "gaming",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "PC Gamer",
+    "url": "https://www.pcgamer.com/rss/",
+    "category": "gaming",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Rock Paper Shotgun",
+    "url": "https://www.rockpapershotgun.com/feed",
+    "category": "gaming",
+    "type": "editorial",
+    "enabled": true,
+    "max_items": 4
+  },
+  {
+    "name": "Godot Engine News",
+    "url": "https://godotengine.org/rss.xml",
+    "category": "gaming",
+    "type": "official",
+    "enabled": true,
+    "max_items": 3
   }
 ]
