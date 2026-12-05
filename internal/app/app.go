@@ -5,7 +5,8 @@ import (
  "encoding/json"
  "fmt"
  "log"
- "os"\n "sync"
+ "os"
+ "sync"
  "time"
 
  "github.com/mistowest/misters-news/internal/classifier"
@@ -16,7 +17,8 @@ import (
  "github.com/mistowest/misters-news/internal/storage"
 )
 
-const maxOpenGraphLookupsPerCycle = 8\nconst maxConcurrentSourceFetches = 8
+const maxOpenGraphLookupsPerCycle = 8
+const maxConcurrentSourceFetches = 8
 
 type App struct{cfg config.Config;collector *collector.Collector;store *storage.Store;publishers map[string]*publisher.Publisher;sources []model.Source}
 func New(cfg config.Config)(*App,error){
