@@ -71,47 +71,53 @@ Execução local: `go mod download`, `go test ./...` e `go run ./cmd/misters-new
 
 A imagem usa build multi-stage: o Go é compilado em uma etapa separada e a imagem final contém apenas o binário, certificados CA e dados de fuso horário. O processo principal roda como UID/GID `10001`, com filesystem raiz somente leitura, remoção de capabilities desnecessárias, `no-new-privileges`, limites de CPU/memória/PIDs e rotação de logs.
 
-### SQLite e permissões do volume
+### SQLite e persistência no Dokploy
 
-O banco é persistido em `./data/misters-news.db`, montado em `/app/data`. A aplicação roda diretamente como UID/GID `10001:10001`, sem iniciar como root, sem `su-exec` e sem depender das chamadas `setgroups()` ou de capabilities adicionais.
+O banco SQLite usa o volume nomeado `misters-news-data`, gerenciado pelo Docker. **Não use bind mount relativo ao repositório para o banco.** Em deploys Git/AutoDeploy, o Dokploy atualiza a pasta do código; além disso, um bind mount criado automaticamente pode pertencer a root e impedir a escrita do processo não-root.
 
-**Antes do primeiro deploy ou após migrar de uma versão anterior**, o diretório persistente no host precisa pertencer ao UID/GID `10001:10001`. Execute no host Docker/Dorkploy, ajustando o caminho para o diretório real usado pelo volume:
+A imagem prepara `/app/data` com proprietário `10001:10001`. Quando o Docker cria o volume nomeado pela primeira vez, ele copia por padrão o conteúdo e as permissões do diretório da imagem para o volume vazio. Por isso, o Compose não usa `volume.nocopy: true`.
 
-```bash
-mkdir -p /caminho/real/do/projeto/data
-chown -R 10001:10001 /caminho/real/do/projeto/data
-chmod 0750 /caminho/real/do/projeto/data
-```
+O serviço continua executando como UID/GID `10001:10001`, com filesystem raiz somente leitura e sem capabilities adicionais. O volume persiste entre recriações e atualizações do container. Não execute `docker compose down -v` nem remova `misters-news-data`: isso apagaria o banco.
 
-Se o diretório já for `./data` no diretório do projeto, execute os comandos a partir dele:
+#### Migração de uma instalação antiga com bind mount
 
-```bash
-mkdir -p ./data
-chown -R 10001:10001 ./data
-chmod 0750 ./data
-```
+Se você já executava uma versão anterior que montava `./data` em `/app/data`, migre o banco **antes de fazer o próximo deploy**. O volume novo começa vazio; não altere a montagem sem copiar o banco existente.
 
-O `chown` deve ser feito no host, não no console do container. Em instalações rootless, NFS ou CIFS, o administrador do armazenamento pode precisar mapear o UID/GID corretamente. Não apague nem recrie `./data` durante atualizações: o banco SQLite existente é preservado.
-
-O container mantém o filesystem raiz somente leitura; a escrita fica restrita ao volume persistente e ao tmpfs de `/tmp`. O Compose remove todas as capabilities e mantém `no-new-privileges`.
-
-
-Para construir e iniciar:
+No host Docker/Dokploy, descubra o caminho antigo e pare o container para garantir que o SQLite esteja fechado:
 
 ```bash
-docker compose up -d --build
-docker compose logs -f --tail=100
+DATA_DIR="$(docker inspect misters-news --format '{{range .Mounts}}{{if eq .Destination "/app/data"}}{{.Source}}{{end}}{{end}}')"
+test -n "$DATA_DIR" || { echo "Volume antigo não encontrado"; exit 1; }
+
+docker stop misters-news
+
+BACKUP="/root/misters-news-$(date +%Y%m%d-%H%M%S).db"
+cp "$DATA_DIR/misters-news.db" "$BACKUP"
+echo "Backup criado em: $BACKUP"
+
+docker volume create misters-news-data
+
+docker run --rm \
+  -v "$DATA_DIR:/from:ro" \
+  -v misters-news-data:/to \
+  alpine:3.23 sh -ec '
+    if [ -n "$(find /to -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+      echo "ERRO: o volume misters-news-data não está vazio; migração cancelada."
+      exit 1
+    fi
+    cp -a /from/. /to/
+    chown -R 10001:10001 /to
+    ls -lah /to
+  '
 ```
 
-Para atualizar uma instalação existente:
+Depois que a cópia terminar, faça o redeploy do projeto no Dokploy. O Compose passará a montar o volume `misters-news-data`. O container antigo fica parado durante a migração para evitar divergência entre os dois bancos. Se a migração falhar, inicie novamente o container antigo com `docker start misters-news` e investigue antes de tentar de novo.
 
-```bash
-git pull origin main
-docker compose up -d --build
-docker compose logs -f --tail=100
-```
+O backup em `/root` é uma cópia adicional de segurança. Guarde-o até confirmar que a nova implantação iniciou e preservou os dados.
 
-O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Monitore o consumo com `docker stats misters-news` e ajuste se houver reinícios por falta de memória. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
+Para uma instalação nova, basta configurar os webhooks no ambiente do Dokploy e implantar o repositório: não é necessário criar pasta `data`, executar `chown` ou preparar permissões manualmente.
+
+O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Monitore o consumo com `docker stats misters-news`. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
 
 ## Gerenciar fontes
 
