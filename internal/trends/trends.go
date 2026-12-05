@@ -9,6 +9,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"regexp"
 	"sort"
 	"strings"
 	"sync"
@@ -223,6 +224,14 @@ type rssDocument struct {
 			PubDate     string `xml:"pubDate"`
 		} `xml:"item"`
 	} `xml:"channel"`
+	Entries []struct {
+		Title     string `xml:"title"`
+		Links     []struct { Href string `xml:"href,attr"` } `xml:"link"`
+		Summary   string `xml:"summary"`
+		Content   string `xml:"content"`
+		Updated   string `xml:"updated"`
+		Published string `xml:"published"`
+	} `xml:"entry"`
 }
 
 func (c *Collector) rss(ctx context.Context, feedURL, source string) ([]Signal, error) {
@@ -234,13 +243,30 @@ func (c *Collector) rss(ctx context.Context, feedURL, source string) ([]Signal, 
 	if err := xml.Unmarshal(body, &feed); err != nil {
 		return nil, fmt.Errorf("%s RSS: %w", source, err)
 	}
-	out := make([]Signal, 0, len(feed.Channel.Items))
+	out := make([]Signal, 0, len(feed.Channel.Items)+len(feed.Entries))
 	for _, item := range feed.Channel.Items {
 		published, _ := time.Parse(time.RFC1123Z, item.PubDate)
 		if published.IsZero() {
 			published, _ = time.Parse(time.RFC1123, item.PubDate)
 		}
 		out = append(out, Signal{Title: item.Title, URL: item.Link, Summary: item.Description, Source: source, Popularity: 28, Published: published})
+	}
+	// Reddit exposes Atom feeds; parse entries as well as classic RSS items.
+	for _, entry := range feed.Entries {
+		link := ""
+		if len(entry.Links) > 0 {
+			link = entry.Links[0].Href
+		}
+		summary := entry.Summary
+		if summary == "" {
+			summary = entry.Content
+		}
+		date := entry.Published
+		if date == "" {
+			date = entry.Updated
+		}
+		published, _ := time.Parse(time.RFC3339, date)
+		out = append(out, Signal{Title: entry.Title, URL: link, Summary: summary, Source: source, Popularity: 28, Published: published})
 	}
 	return out, nil
 }
@@ -357,15 +383,24 @@ func aggregate(signals []Signal, now time.Time) []Topic {
 	return out
 }
 
+var topicToken = regexp.MustCompile("[^\\p{L}\\p{N}]+")
+
 func classify(text string) *taxonomy {
-	text = strings.ToLower(text)
+	text = " " + strings.TrimSpace(topicToken.ReplaceAllString(strings.ToLower(text), " ")) + " "
 	var selected *taxonomy
 	best := 0
 	for i := range topics {
 		for _, term := range topics[i].terms {
-			if strings.Contains(text, term) && len(term) > best {
+			normalized := strings.TrimSpace(topicToken.ReplaceAllString(strings.ToLower(term), " "))
+			matched := strings.Contains(text, " "+normalized+" ")
+			// Match common English plurals without matching substrings such as
+			// "rust" inside "trust".
+			if !matched && normalized != "" && !strings.HasSuffix(normalized, "s") {
+				matched = strings.Contains(text, " "+normalized+"s ")
+			}
+			if matched && len(normalized) > best {
 				selected = &topics[i]
-				best = len(term)
+				best = len(normalized)
 			}
 		}
 	}
@@ -381,8 +416,9 @@ func popularity(raw float64) float64 {
 
 func cleanText(value string) string {
 	value = strings.TrimSpace(value)
-	if len(value) > 500 {
-		value = value[:500]
+	runes := []rune(value)
+	if len(runes) > 500 {
+		value = string(runes[:500])
 	}
 	return value
 }
