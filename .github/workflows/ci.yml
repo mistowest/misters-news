@@ -26,3 +26,9 @@ jobs:
         run: go test ./...
       - name: Vet
         run: go vet ./...
+      - name: Validate Docker Compose
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+      - name: Build Docker image
+        run: docker build --pull -t misters-news:ci .
