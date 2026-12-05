@@ -2,7 +2,7 @@ package collector
 
 import (
  "context"
- "encoding/xml"
+ "encoding/xml"\n "unicode/utf8"
  "fmt"
  "html"
  "io"
@@ -126,6 +126,42 @@ func (c *Collector) FetchPageImage(ctx context.Context, pageURL string) string {
  body, err := io.ReadAll(io.LimitReader(resp.Body, 512<<10))
  if err != nil { return "" }
  return normalizeURL(imageFromHTML(string(body), resp.Request.URL.String()), resp.Request.URL.String())
+}
+
+// xmlCharsetReader handles legacy encodings commonly declared by RSS publishers.
+func xmlCharsetReader(label string, input io.Reader) (io.Reader, error) {
+ normalized := strings.ToLower(strings.TrimSpace(label))
+ switch normalized {
+ case "utf-8", "utf8":
+  return input, nil
+ case "iso-8859-1", "iso8859-1", "latin1", "latin-1", "windows-1252", "cp1252":
+  raw, err := io.ReadAll(input)
+  if err != nil { return nil, err }
+  runes := make([]rune, 0, len(raw))
+  for _, b := range raw {
+   r := rune(b)
+   if normalized == "windows-1252" || normalized == "cp1252" {
+    r = windows1252Rune(b)
+   }
+   runes = append(runes, r)
+  }
+  decoded := string(runes)
+  if !utf8.ValidString(decoded) { return nil, fmt.Errorf("falha ao converter charset XML %q", label) }
+  return strings.NewReader(decoded), nil
+ default:
+  return nil, fmt.Errorf("charset XML não suportado: %q", label)
+ }
+}
+
+func windows1252Rune(b byte) rune {
+ if b < 0x80 || b >= 0xA0 { return rune(b) }
+ table := [...]rune{
+  0x20AC, 0xFFFD, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+  0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0xFFFD, 0x017D, 0xFFFD,
+  0xFFFD, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+  0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0xFFFD, 0x017E, 0x0178,
+ }
+ return table[int(b-0x80)]
 }
 
 func firstImage(values ...string) string { return first(values...) }
