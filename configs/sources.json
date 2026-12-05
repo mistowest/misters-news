@@ -402,7 +402,7 @@
   {
     "name": "PostgreSQL News",
     "url": "https://www.postgresql.org/news.rss",
-    "category": "infrastructure",
+    "category": "data",
     "type": "official",
     "enabled": true,
     "max_items": 6
@@ -982,5 +982,37 @@
     "type": "official",
     "enabled": true,
     "max_items": 3
+  },
+  {
+    "name": "MongoDB Blog",
+    "url": "https://www.mongodb.com/company/blog/rss",
+    "category": "data",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "ClickHouse Blog",
+    "url": "https://clickhouse.com/rss.xml",
+    "category": "data",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "Databricks Blog",
+    "url": "https://www.databricks.com/feed",
+    "category": "data",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
+  },
+  {
+    "name": "dbt Labs Blog",
+    "url": "https://www.getdbt.com/blog/feed.xml",
+    "category": "data",
+    "type": "official",
+    "enabled": true,
+    "max_items": 6
   }
 ]
