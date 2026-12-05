@@ -29,13 +29,16 @@ func New(cfg config.Config)(*App,error){
  if len(sources)==0{return nil,fmt.Errorf("nenhuma fonte habilitada")}
  store,err:=storage.Open(cfg.DatabasePath);if err!=nil{return nil,err}
  publishers:=map[string]*publisher.Publisher{}
- for language,webhook:=range cfg.Webhooks{if webhook==""{store.Close();return nil,fmt.Errorf("webhook não configurado para %s",language)};publishers[language]=publisher.New(webhook,cfg.HTTPTimeout,cfg.PublishInterval)}
- for _,language:=range []string{"pt-BR","en","es","other"}{if publishers[language]==nil{store.Close();return nil,fmt.Errorf("publisher não configurado para %s",language)}}
+ for _,category:=range config.Categories{
+  webhook:=cfg.CategoryWebhooks[category]
+  if webhook==""{store.Close();return nil,fmt.Errorf("webhook não configurado para categoria %s",category)}
+  publishers[category]=publisher.New(webhook,cfg.HTTPTimeout,cfg.PublishInterval)
+ }
  return &App{cfg:cfg,collector:collector.New(cfg.HTTPTimeout),store:store,publishers:publishers,sources:sources},nil
 }
 func(a *App)Close()error{return a.store.Close()}
 func(a *App)Run(ctx context.Context)error{
- log.Printf("MisTers News iniciado: intervalo_coleta=%s fontes_ativas=%d destinos=4",a.cfg.PollInterval,len(a.sources))
+ log.Printf("MisTers News iniciado: intervalo_coleta=%s fontes_ativas=%d categorias=%d",a.cfg.PollInterval,len(a.sources),len(a.publishers))
  if err:=a.cycle(ctx);err!=nil{log.Printf("ciclo inicial: %v",err)}
  ticker:=time.NewTicker(a.cfg.PollInterval);defer ticker.Stop()
  for{select{case<-ctx.Done():return ctx.Err();case<-ticker.C:if err:=a.cycle(ctx);err!=nil{log.Printf("ciclo: %v",err)}}}
@@ -55,11 +58,13 @@ func(a *App)cycle(ctx context.Context)error{
  }
  pending,err:=a.store.Pending(100);if err!=nil{return err}
  for _,n:=range pending{
-  destination:=n.Language;if destination!="pt-BR"&&destination!="en"&&destination!="es"{destination="other"}
-  target:=a.publishers[destination];if target==nil{return fmt.Errorf("destino Discord não configurado para %s",destination)}
-  if err:=target.Publish(ctx,n);err!=nil{return fmt.Errorf("publicar notícia %d no canal %s: %w",n.ID,destination,err)}
+  category:=n.Category
+  target:=a.publishers[category]
+  if target==nil{target=a.publishers["general"];category="general"}
+  if target==nil{return fmt.Errorf("destino Discord não configurado para categoria %s",category)}
+  if err:=target.Publish(ctx,n);err!=nil{return fmt.Errorf("publicar notícia %d na categoria %s: %w",n.ID,category,err)}
   if err:=a.store.MarkPublished(n.ID);err!=nil{return fmt.Errorf("marcar notícia %d: %w",n.ID,err)}
-  log.Printf("publicada canal=%s categoria=%s prioridade=%s score=%d fonte=%s título=%s",destination,n.Category,n.Priority,n.Score,n.Source,n.Title)
+  log.Printf("publicada categoria=%s idioma=%s prioridade=%s score=%d fonte=%s título=%s",category,n.Language,n.Priority,n.Score,n.Source,n.Title)
  }
  return nil
 }

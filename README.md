@@ -1,77 +1,76 @@
 # MisTers News
 
-Agregador de notícias tecnológicas em Go. Coleta RSS/Atom, classifica idioma, assunto e prioridade, remove duplicatas, armazena no SQLite e publica em quatro canais Discord por meio de webhooks. Não utiliza bot token, Gateway ou intents.
+Agregador de notícias tecnológicas em Go. Coleta RSS/Atom, classifica idioma, assunto e prioridade, remove duplicatas, armazena no SQLite e publica no Discord por webhooks. Não utiliza bot token, Gateway ou intents.
 
 ## Recursos
 
-- Catálogo expandido com mais de 120 fontes de notícias, blogs oficiais, laboratórios, comunidades e especialistas.
-- 17 categorias temáticas, incluindo tecnologia geral, segurança, IA, desenvolvimento, cloud, Linux, hardware, geotecnologia, mobile, startups, telecom, privacidade, dados, games, espaço e robótica.
+- Catálogo com mais de 120 fontes de notícias, blogs oficiais, laboratórios, comunidades e especialistas.
+- 17 categorias temáticas com canais Discord independentes.
 - Classificação local de idioma, assunto, tags, prioridade e pontuação de relevância.
+- Idioma identificado automaticamente e destacado na embed: 🇧🇷 Português (Brasil), 🇺🇸 English, 🇪🇸 Español ou 🌐 não identificado.
+- Cor visual própria por categoria; prioridade e relevância aparecem em campos separados.
 - Deduplicação por URL e similaridade lexical de títulos recentes.
 - Priorização da fila por score e data.
 - Controle individual por fonte: ativar/desativar e limitar itens por ciclo.
 - Migração automática do SQLite, preservando registros existentes.
 
-## Destinos por idioma
+## Organização dos canais Discord
 
-- Português brasileiro: DISCORD_WEBHOOK_PT_BR
-- Inglês: DISCORD_WEBHOOK_EN
-- Espanhol: DISCORD_WEBHOOK_ES
-- Não identificado/outros: DISCORD_WEBHOOK_OTHER
+Crie um canal de texto para cada categoria e configure um webhook exclusivo em cada canal. O sistema envia a notícia para o canal da categoria classificada; o idioma não muda o canal, ele fica explícito no embed.
 
-Todas as categorias seguem para o webhook do idioma detectado. A categoria aparece no embed, mas ainda não existe roteamento independente por assunto.
+| Categoria | Variável de ambiente |
+|---|---|
+| Tecnologia geral | `DISCORD_WEBHOOK_GENERAL` |
+| Cibersegurança | `DISCORD_WEBHOOK_CYBERSECURITY` |
+| Inteligência artificial | `DISCORD_WEBHOOK_AI` |
+| Desenvolvimento | `DISCORD_WEBHOOK_DEVELOPMENT` |
+| Infraestrutura | `DISCORD_WEBHOOK_INFRASTRUCTURE` |
+| Linux e open source | `DISCORD_WEBHOOK_LINUX` |
+| Hardware | `DISCORD_WEBHOOK_HARDWARE` |
+| Ciência e engenharia | `DISCORD_WEBHOOK_SCIENCE` |
+| Geotecnologia | `DISCORD_WEBHOOK_GEOTECHNOLOGY` |
+| Dispositivos móveis | `DISCORD_WEBHOOK_MOBILE` |
+| Startups e negócios | `DISCORD_WEBHOOK_STARTUPS` |
+| Telecomunicações | `DISCORD_WEBHOOK_TELECOM` |
+| Privacidade | `DISCORD_WEBHOOK_PRIVACY` |
+| Dados e bancos de dados | `DISCORD_WEBHOOK_DATA` |
+| Games | `DISCORD_WEBHOOK_GAMING` |
+| Espaço | `DISCORD_WEBHOOK_SPACE` |
+| Robótica | `DISCORD_WEBHOOK_ROBOTICS` |
 
-## Categorias
+## Visual das embeds
 
-- general: tecnologia geral, mercado e empresas.
-- cybersecurity: segurança, vulnerabilidades e incidentes.
-- ai: inteligência artificial e machine learning.
-- development: programação e engenharia de software.
-- infrastructure: cloud, servidores, DevOps e infraestrutura.
-- linux: Linux, BSD e software livre.
-- hardware: CPUs, GPUs, chips e dispositivos.
-- science: ciência e pesquisa.
-- geotechnology: GIS, sensoriamento remoto e observação da Terra.
-- mobile: smartphones, Apple, Android e plataformas móveis.
-- startups: startups, venture capital e negócios de tecnologia.
-- telecom: operadoras, redes móveis, fibra, 5G e conectividade.
-- privacy: privacidade, proteção de dados e direitos digitais.
-- data: engenharia de dados, analytics e bancos de dados.
-- gaming: jogos, motores gráficos e desenvolvimento de games.
-- space: exploração espacial, satélites e missões.
-- robotics: robótica, drones e automação.
+Cada embed apresenta a categoria no cabeçalho, título clicável, resumo, idioma detectado, prioridade, score de relevância, assuntos relacionados, fonte e data. A cor lateral identifica a categoria, enquanto os indicadores internos comunicam idioma e prioridade.
 
 ## Configuração
 
-Clone o repositório, copie .env.example para .env e preencha os quatro webhooks. Nunca publique o arquivo .env.
+Clone o repositório, copie `.env.example` para `.env` e preencha os 17 webhooks. Nunca publique o arquivo `.env`.
 
 Variáveis adicionais:
-- POLL_INTERVAL: intervalo de coleta (padrão 5m).
-- PUBLISH_INTERVAL: intervalo entre publicações (padrão 1200ms).
-- DATABASE_PATH: caminho do SQLite.
-- SOURCES_PATH: caminho do catálogo de fontes.
-- HTTP_TIMEOUT: timeout HTTP.
+- `POLL_INTERVAL`: intervalo de coleta (padrão 5m).
+- `PUBLISH_INTERVAL`: intervalo entre publicações por canal (padrão 1200ms).
+- `DATABASE_PATH`: caminho do SQLite.
+- `SOURCES_PATH`: caminho do catálogo de fontes.
+- `HTTP_TIMEOUT`: timeout HTTP.
 
-Execução local: go mod tidy, go test ./... e go run ./cmd/misters-news.
+Execução local: `go mod tidy`, `go test ./...` e `go run ./cmd/misters-news`.
 
-Docker: docker compose up -d --build. Logs: docker compose logs -f. O SQLite permanece persistido no diretório ./data.
+Docker: `docker compose up -d --build`. Logs: `docker compose logs -f`. O SQLite permanece persistido no diretório `./data`.
 
 ## Gerenciar fontes
 
-Edite configs/sources.json. Cada fonte possui name, url, category, type, enabled e max_items.
+Edite `configs/sources.json`. Cada fonte possui `name`, `url`, `category`, `type`, `enabled` e `max_items`.
 
-- enabled: habilita ou desabilita a fonte.
-- max_items: máximo de itens considerados por ciclo.
-- category: categoria padrão caso o classificador não encontre sinais suficientes.
-- type: official, editorial, expert, research, community ou advocacy.
-
-As novas fontes foram selecionadas a partir de diretórios de feeds, listas de RSS e páginas oficiais de publicações. Endereços RSS podem mudar, e a disponibilidade pode variar por região ou proteção anti-bot. O coletor registra falhas por fonte e continua com as demais. Acompanhe os logs após a atualização e desative feeds que apresentarem falha persistente.
+- `enabled`: habilita ou desabilita a fonte.
+- `max_items`: máximo de itens considerados por ciclo.
+- `category`: categoria padrão caso o classificador não encontre sinais suficientes.
+- `type`: official, editorial, expert, research, community ou advocacy.
 
 ## Classificação e relevância
 
 A classificação é heurística e local, sem tradução ou API externa. A prioridade pode ser normal, high ou critical. O score varia de 0 a 100. Isso é triagem automática, não uma avaliação editorial infalível. Títulos curtos e conteúdo ambíguo podem receber categorias genéricas. Uma fonte especializada também pode cobrir assuntos fora da categoria padrão; o classificador tenta identificar o assunto pelo título e descrição.
 
-A deduplicação semântica é uma aproximação lexical: compara títulos armazenados nas últimas 36 horas e descarta correspondências com similaridade elevada. Ela reduz republicações entre veículos, mas não identifica todas as paráfrases.
+A deduplicação semântica é uma aproximação lexical: compara títulos armazenados nas últimas 36 horas e descarta correspondências com similaridade elevada.
 
 ## Segurança
 
