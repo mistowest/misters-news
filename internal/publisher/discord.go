@@ -12,7 +12,6 @@ import (
 	"strings"
 	"time"
 	"unicode/utf16"
-	"unicode/utf8"
 
 	"github.com/mistowest/misters-news/internal/model"
 )
@@ -282,4 +281,3 @@ func retryDelay(header string, body []byte) time.Duration {
 	return 5 * time.Second
 }
 
-var _ = utf8.RuneCountInString
