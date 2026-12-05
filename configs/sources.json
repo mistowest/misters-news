@@ -281,7 +281,7 @@
   },
   {
     "name": "FreeBSD News",
-    "url": "https://www.freebsd.org/feeds/news.xml",
+    "url": "https://www.freebsd.org/news/feed.xml",
     "category": "linux",
     "type": "official",
     "enabled": true,
@@ -553,7 +553,7 @@
   },
   {
     "name": "Esri ArcGIS Blog",
-    "url": "https://www.esri.com/arcgis-blog/feed/",
+    "url": "https://www.esri.com/arcgis-blog/feed/?post_type=blog",
     "category": "geotechnology",
     "type": "official",
     "enabled": true,
@@ -929,7 +929,7 @@
   },
   {
     "name": "arXiv Machine Learning",
-    "url": "https://export.arxiv.org/rss/cs.LG",
+    "url": "https://rss.arxiv.org/rss/cs.LG",
     "category": "ai",
     "type": "research",
     "enabled": true,
