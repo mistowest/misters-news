@@ -944,8 +944,8 @@
     "max_items": 4
   },
   {
-    "name": "ESA Space Science",
-    "url": "https://www.esa.int/rssfeed/Our_Activities/Space_Science",
+    "name": "ESA Top News",
+    "url": "https://www.esa.int/rss/latest-news-homepage.rss",
     "category": "space",
     "type": "official",
     "enabled": true,
