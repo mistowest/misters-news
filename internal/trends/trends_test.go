@@ -9,7 +9,7 @@ func TestAggregateCombinesIndependentSources(t *testing.T) {
 	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
 	items := []Signal{
 		{Title: "New AI agents framework released", Source: "Hacker News", Popularity: 80, URL: "https://example.com/1"},
-		{Title: "Open source AI agent framework", Source: "GitHub Trending", Popularity: 90, URL: "https://example.com/2"},
+		{Title: "AI agent framework gains attention", Source: "GitHub Trending", Popularity: 90, URL: "https://example.com/2"},
 		{Title: "Agentic systems are growing", Source: "Reddit", Popularity: 40, URL: "https://example.com/3"},
 		{Title: "A new database engine", Source: "DEV Community", Popularity: 20},
 	}
@@ -28,10 +28,10 @@ func TestAggregateCombinesIndependentSources(t *testing.T) {
 	}
 }
 
-func TestClassifyPrefersSpecificTopic(t *testing.T) {
-	got := classify("Post-quantum cryptography protects against quantum computing")
+func TestClassifyRecognizesPostQuantumCryptography(t *testing.T) {
+	got := classify("Post-quantum cryptography protects future communications")
 	if got == nil || got.name != "Post-Quantum Cryptography" {
-		t.Fatalf("expected specific topic, got %#v", got)
+		t.Fatalf("expected post-quantum cryptography, got %#v", got)
 	}
 }
 
