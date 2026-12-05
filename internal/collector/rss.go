@@ -83,7 +83,7 @@ func (c *Collector) Fetch(ctx context.Context, source model.Source) ([]model.New
   desc := item.Content
   if desc == "" { desc = item.Description }
   pub := parseDate(first(item.PubDate, item.Date))
-  image := firstImage(item.Enclosure.URL, mediaURL(item.MediaContent), mediaURL(item.MediaThumbnail), imageFromHTML(desc, source.URL))
+  image := firstImage(enclosureImage(item.Enclosure), mediaURL(item.MediaContent), mediaURL(item.MediaThumbnail), imageFromHTML(desc, source.URL))
   out = append(out, model.News{Source:source.Name, Title:clean(item.Title), Description:clean(desc), URL:normalizeURL(link, source.URL), ImageURL:normalizeURL(image, source.URL), GUID:first(item.GUID, link), PublishedAt:pub})
  }
  for _, entry := range feed.Entries {

@@ -43,7 +43,7 @@ func(s *Store)Insert(n model.News)(bool,error){
  res,err:=s.db.Exec("INSERT OR IGNORE INTO news(source,title,description,url,guid,published_at,language,source_type,category,tags,priority,score,image_url) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",n.Source,n.Title,n.Description,n.URL,n.GUID,n.PublishedAt.UTC(),n.Language,n.SourceType,n.Category,strings.Join(n.Tags,","),n.Priority,n.Score,n.ImageURL)
  if err!=nil{return false,err};count,err:=res.RowsAffected();return count>0,err
 }
-func(s *Store)SetImageURL(id int64,imageURL string)error{_,err:=s.db.Exec("UPDATE news SET image_url=? WHERE id=? AND image_url=''",imageURL,id);return err}
+func(s *Store)SetImageURLForURL(newsURL,imageURL string)error{_,err:=s.db.Exec("UPDATE news SET image_url=? WHERE url=? AND image_url=''",imageURL,newsURL);return err}
 func(s *Store)Pending(limit int)([]model.News,error){
  rows,err:=s.db.Query("SELECT id,source,title,description,url,guid,published_at,language,source_type,category,tags,priority,score,image_url FROM news WHERE status='pending' ORDER BY score DESC,published_at DESC LIMIT ?",limit);if err!=nil{return nil,err};defer rows.Close()
  result:=[]model.News{};for rows.Next(){var n model.News;var published time.Time;var tags string
