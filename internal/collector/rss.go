@@ -129,9 +129,13 @@ func (c *Collector) FetchPageImage(ctx context.Context, pageURL string) string {
 }
 
 func firstImage(values ...string) string { return first(values...) }
+func enclosureImage(item enclosure) string {
+ if strings.HasPrefix(strings.ToLower(item.Type), "image/") { return item.URL }
+ return ""
+}
 func mediaURL(values []mediaImage) string {
  for _, item := range values {
-  if strings.HasPrefix(strings.ToLower(item.Type), "image/") || strings.EqualFold(item.Medium, "image") || item.Type == "" {
+  if strings.HasPrefix(strings.ToLower(item.Type), "image/") || strings.EqualFold(item.Medium, "image") {
    if item.URL != "" { return item.URL }
   }
  }
