@@ -55,14 +55,14 @@ var incidentActionSignals = []string{
 var vulnerabilitySignals = []string{
 	"vulnerability", "vulnerabilities", "vulnerability", "vulnerabilidade",
 	"zero-day", "zero day", "cve-", "remote code execution", "rce",
-	"security flaw", "falha de segurança", "security bug",
+	"security flaw", "falha de segurança", "security bug", "flaw", "flaws",
 }
 
 var highPrioritySignals = []string{
 	"cve-", "vulnerability", "vulnerabilities", "vulnerabilidade",
 	"security advisory", "alerta de segurança", "data breach", "data leak",
 	"vazamento de dados", "exploited", "exploit", "outage", "indisponibilidade",
-	"credential theft", "ransomware", "cyberattack", "cyber attack",
+	"credential theft", "cyberattack", "cyber attack",
 }
 
 func containsAny(text string, terms []string) bool {
