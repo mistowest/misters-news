@@ -18,6 +18,7 @@ type News struct {
  Title string
  Description string
  URL string
+ ImageURL string
  GUID string
  PublishedAt time.Time
  Language string

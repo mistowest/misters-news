@@ -9,10 +9,13 @@ Agregador de notícias tecnológicas em Go. Coleta RSS/Atom, classifica idioma, 
 - Classificação local de idioma, assunto, tags, prioridade e pontuação de relevância.
 - Idioma identificado automaticamente e destacado na embed: 🇧🇷 Português (Brasil), 🇺🇸 English, 🇪🇸 Español ou 🌐 não identificado.
 - Cor visual própria por categoria; prioridade e relevância aparecem em campos separados.
+- Imagem de destaque extraída de RSS/Atom (Media RSS, enclosure e imagens HTML do conteúdo).
+- Fallback Open Graph/Twitter Card quando o feed não fornece imagem; limitado a 8 consultas por ciclo e timeout de 2,5 segundos por página.
+- Notícias sem imagem são publicadas normalmente, sem imagem quebrada ou bloqueio da fila.
 - Deduplicação por URL e similaridade lexical de títulos recentes.
 - Priorização da fila por score e data.
 - Controle individual por fonte: ativar/desativar e limitar itens por ciclo.
-- Migração automática do SQLite, preservando registros existentes.
+- Migração automática do SQLite, preservando registros existentes e adicionando image_url.
 
 ## Organização dos canais Discord
 
@@ -40,7 +43,16 @@ Crie um canal de texto para cada categoria e configure um webhook exclusivo em c
 
 ## Visual das embeds
 
-Cada embed apresenta a categoria no cabeçalho, título clicável, resumo, idioma detectado, prioridade, score de relevância, assuntos relacionados, fonte e data. A cor lateral identifica a categoria, enquanto os indicadores internos comunicam idioma e prioridade.
+Cada embed apresenta categoria no cabeçalho, título clicável, resumo, idioma detectado, prioridade, score de relevância, assuntos relacionados, fonte e data. Quando há uma imagem editorial válida, ela aparece como imagem principal da embed. A cor lateral identifica a categoria, enquanto os indicadores internos comunicam idioma e prioridade.
+
+### Como as imagens são obtidas
+
+1. O coletor procura imagens no próprio feed: Media RSS, enclosure e tags `img` do conteúdo RSS/Atom.
+2. Se o feed não trouxer imagem, o sistema tenta ler `og:image` ou `twitter:image` da página original.
+3. A busca Open Graph é limitada a 8 páginas por ciclo, com timeout de 2,5 segundos e resposta limitada a 512 KiB para não sobrecarregar a VPS.
+4. Se nenhuma imagem estiver disponível, a notícia é publicada no layout padrão. A imagem é opcional e nunca impede a publicação.
+
+O endereço da imagem é armazenado no SQLite. A migração da coluna `image_url` é automática e preserva o banco já existente.
 
 ## Configuração
 

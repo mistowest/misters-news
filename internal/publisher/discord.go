@@ -7,6 +7,7 @@ import (
  "fmt"
  "io"
  "net/http"
+ "net/url"
  "strconv"
  "strings"
  "time"
@@ -25,8 +26,10 @@ type embed struct{
  Author author `json:"author"`
  Footer footer `json:"footer"`
  Fields []embedField `json:"fields,omitempty"`
+ Image *embedImage `json:"image,omitempty"`
  Timestamp string `json:"timestamp,omitempty"`
 }
+type embedImage struct{URL string `json:"url"`}
 type author struct{Name string `json:"name"`}
 type embedField struct{Name string `json:"name"`;Value string `json:"value"`;Inline bool `json:"inline"`}
 type footer struct{Text string `json:"text"`}
@@ -55,6 +58,9 @@ func categoryLabel(category string)string{if label:=categoryNames[category];labe
 func priorityLabel(priority string)string{
  switch priority{case "critical":return "🔴 CRÍTICA";case "high":return "🟠 ALTA";default:return "🟢 NORMAL"}
 }
+func validImageURL(raw string)bool{
+ u,err:=url.Parse(strings.TrimSpace(raw));return err==nil&&u.Host!=""&&(u.Scheme=="https"||u.Scheme=="http")
+}
 func(p *Publisher)Publish(ctx context.Context,n model.News)error{
  if !p.lastSent.IsZero()&&p.interval>0{wait:=time.Until(p.lastSent.Add(p.interval));if wait>0{timer:=time.NewTimer(wait);defer timer.Stop();select{case<-ctx.Done():return ctx.Err();case<-timer.C:}}}
  desc:=n.Description;if len([]rune(desc))>3000{desc=string([]rune(desc)[:2997])+"..."}
@@ -68,6 +74,7 @@ func(p *Publisher)Publish(ctx context.Context,n model.News)error{
  if len(n.Tags)>0{fields=append(fields,embedField{Name:"ASSUNTOS RELACIONADOS",Value:strings.Join(n.Tags," · ")})}
  color:=categoryColors[n.Category];if color==0{color=0x5865F2}
  e:=embed{Title:title,URL:n.URL,Description:desc,Color:color,Author:author{Name:"MISTERS NEWS  /  "+strings.ToUpper(category)},Footer:footer{Text:fmt.Sprintf("FONTE  %s  •  %s",n.Source,strings.ToUpper(n.SourceType))},Fields:fields}
+ if validImageURL(n.ImageURL){e.Image=&embedImage{URL:n.ImageURL}}
  if !n.PublishedAt.IsZero(){e.Timestamp=n.PublishedAt.UTC().Format(time.RFC3339)}
  body,err:=json.Marshal(payload{Embeds:[]embed{e}});if err!=nil{return err}
  for attempt:=0;attempt<8;attempt++{

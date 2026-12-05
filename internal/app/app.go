@@ -16,6 +16,8 @@ import (
  "github.com/mistowest/misters-news/internal/storage"
 )
 
+const maxOpenGraphLookupsPerCycle = 8
+
 type App struct{cfg config.Config;collector *collector.Collector;store *storage.Store;publishers map[string]*publisher.Publisher;sources []model.Source}
 func New(cfg config.Config)(*App,error){
  data,err:=os.ReadFile(cfg.SourcesPath);if err!=nil{return nil,fmt.Errorf("ler fontes: %w",err)}
@@ -44,6 +46,7 @@ func(a *App)Run(ctx context.Context)error{
  for{select{case<-ctx.Done():return ctx.Err();case<-ticker.C:if err:=a.cycle(ctx);err!=nil{log.Printf("ciclo: %v",err)}}}
 }
 func(a *App)cycle(ctx context.Context)error{
+ ogLookups:=0
  for _,source:=range a.sources{
   items,err:=a.collector.Fetch(ctx,source);if err!=nil{log.Printf("coleta %s: %v",source.Name,err);continue}
   if len(items)>source.MaxItems{items=items[:source.MaxItems]}
@@ -52,7 +55,16 @@ func(a *App)cycle(ctx context.Context)error{
    n.Language=classifier.Detect(n.Title+" "+n.Description);n.SourceType=source.Type
    analysis:=classifier.Analyze(n.Title+" "+n.Description,source.Category)
    n.Category,n.Tags,n.Priority,n.Score=analysis.Category,analysis.Tags,analysis.Priority,analysis.Score
-   ok,err:=a.store.Insert(n);if err!=nil{log.Printf("persistência %s: %v",source.Name,err);continue};if ok{added++}
+   ok,err:=a.store.Insert(n);if err!=nil{log.Printf("persistência %s: %v",source.Name,err);continue}
+   if ok{
+    added++
+    if n.ImageURL==""&&ogLookups<maxOpenGraphLookupsPerCycle{
+     ogLookups++
+     if imageURL:=a.collector.FetchPageImage(ctx,n.URL);imageURL!=""{
+      if err:=a.store.SetImageURLForURL(n.URL,imageURL);err!=nil{log.Printf("imagem %s: %v",source.Name,err)}
+     }
+    }
+   }
   }
   if added>0{log.Printf("%s: %d notícia(s) nova(s)",source.Name,added)}
  }
@@ -64,7 +76,7 @@ func(a *App)cycle(ctx context.Context)error{
   if target==nil{return fmt.Errorf("destino Discord não configurado para categoria %s",category)}
   if err:=target.Publish(ctx,n);err!=nil{return fmt.Errorf("publicar notícia %d na categoria %s: %w",n.ID,category,err)}
   if err:=a.store.MarkPublished(n.ID);err!=nil{return fmt.Errorf("marcar notícia %d: %w",n.ID,err)}
-  log.Printf("publicada categoria=%s idioma=%s prioridade=%s score=%d fonte=%s título=%s",category,n.Language,n.Priority,n.Score,n.Source,n.Title)
+  log.Printf("publicada categoria=%s idioma=%s prioridade=%s score=%d imagem=%t fonte=%s título=%s",category,n.Language,n.Priority,n.Score,n.ImageURL!="",n.Source,n.Title)
  }
  return nil
 }
