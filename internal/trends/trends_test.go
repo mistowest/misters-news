@@ -14,8 +14,8 @@ func TestAggregateCombinesIndependentSources(t *testing.T) {
 		{Title: "A new database engine", Source: "DEV Community", Popularity: 20},
 	}
 	got := aggregate(items, now)
-	if len(got) != 1 {
-		t.Fatalf("expected one recognized topic, got %d", len(got))
+	if len(got) != 2 {
+		t.Fatalf("expected AI Agents and Databases topics, got %d", len(got))
 	}
 	if got[0].Name != "AI Agents" {
 		t.Fatalf("unexpected topic: %s", got[0].Name)
