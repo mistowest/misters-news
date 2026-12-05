@@ -2,7 +2,8 @@ package collector
 
 import (
  "context"
- "encoding/xml"\n "unicode/utf8"
+ "encoding/xml"
+ "unicode/utf8"
  "fmt"
  "html"
  "io"
@@ -73,7 +74,9 @@ func (c *Collector) Fetch(ctx context.Context, source model.Source) ([]model.New
  body, err := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
  if err != nil { return nil, err }
  var feed feedXML
- if err := xml.Unmarshal(body, &feed); err != nil { return nil, fmt.Errorf("%s: RSS/Atom inválido: %w", source.Name, err) }
+ decoder := xml.NewDecoder(strings.NewReader(string(body)))
+ decoder.CharsetReader = xmlCharsetReader
+ if err := decoder.Decode(&feed); err != nil { return nil, fmt.Errorf("%s: RSS/Atom inválido: %w", source.Name, err) }
  items := feed.Channel.Items
  if len(items) == 0 { items = feed.Items }
  out := make([]model.News, 0, len(items)+len(feed.Entries))
