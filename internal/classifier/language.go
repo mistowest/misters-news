@@ -18,8 +18,7 @@ var ptWords = map[string]bool{
 	"vazamento":true, "ataque":true, "pesquisa":true, "agora":true, "pode":true,
 	"após":true, "durante":true, "também":true, "seus":true, "suas":true,
 	"foi":true, "será":true, "está":true, "estão":true, "lançou":true,
-	"descoberta":true, "para":true, "nas":true, "nos":true, "pela":true,
-	"pelos":true, "uma":true, "dos":true, "das":true,
+	"descoberta":true, "nas":true, "nos":true, "pela":true, "pelos":true,
 }
 var enWords = map[string]bool{
 	"the":true, "and":true, "for":true, "with":true, "from":true,
@@ -32,7 +31,7 @@ var enWords = map[string]bool{
 	"using":true, "ai":true, "open":true, "source":true,
 	"vulnerability":true, "hackers":true, "breach":true, "were":true,
 	"announced":true, "releases":true, "researchers":true, "found":true,
-	"how":true, "which":true, "who":true, "your":true, "their":true,
+	"which":true, "who":true, "your":true,
 }
 var esWords = map[string]bool{
 	"el":true, "la":true, "los":true, "las":true, "del":true, "una":true,
@@ -47,7 +46,7 @@ var esWords = map[string]bool{
 	"desarrolla":true, "inteligencia":true, "artificial":true,
 	"después":true, "también":true, "está":true, "están":true, "fue":true,
 	"será":true, "puede":true, "sus":true, "ciberseguridad":true,
-	"una":true, "este":true, "esta":true, "estos":true, "estas":true,
+	"este":true, "esta":true, "estos":true, "estas":true,
 }
 
 // Detect classifies text locally. Short or ambiguous headlines fall back to other.
