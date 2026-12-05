@@ -62,7 +62,7 @@ var highPrioritySignals = []string{
 	"cve-", "vulnerability", "vulnerabilities", "vulnerabilidade",
 	"security advisory", "alerta de segurança", "data breach", "data leak",
 	"vazamento de dados", "exploited", "exploit", "outage", "indisponibilidade",
-	"credential theft", "cyberattack", "cyber attack",
+	"credential theft", "cyberattack", "cyber attack", "flaw", "flaws", "java flaw", "critical flaw",
 }
 
 func containsAny(text string, terms []string) bool {
