@@ -36,7 +36,7 @@ var securitySignals = []string{
 	"data breach", "data leak", "vazamento de dados", "ataque cibernético",
 	"falha de segurança", "security flaw", "security vulnerability", "vulnerability",
 	"vulnerabilities", "zero-day", "zero day", "actively exploited", "exploit",
-	"exploited", "remote code execution", "rce", "credential theft",
+	"exploited", "remote code execution", "rce", "credential theft", "flaw", "flaws", "java flaw", "critical flaw",
 }
 
 var activeExploitSignals = []string{
