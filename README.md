@@ -53,9 +53,38 @@ Variáveis adicionais:
 - `SOURCES_PATH`: caminho do catálogo de fontes.
 - `HTTP_TIMEOUT`: timeout HTTP.
 
-Execução local: `go mod tidy`, `go test ./...` e `go run ./cmd/misters-news`.
+Execução local: `go mod download`, `go test ./...` e `go run ./cmd/misters-news`.
 
-Docker: `docker compose up -d --build`. Logs: `docker compose logs -f`. O SQLite permanece persistido no diretório `./data`.
+## Docker e Docker Compose
+
+A imagem usa build multi-stage: o Go é compilado em uma etapa separada e a imagem final contém apenas o binário, certificados CA e dados de fuso horário. O processo executa como UID/GID `10001`, com filesystem raiz somente leitura, remoção de capabilities, `no-new-privileges`, limite de CPU/memória/PIDs e rotação de logs. O contexto de build exclui `.env`, Git e o banco local por meio de `.dockerignore`.
+
+Antes do primeiro deploy ou após a migração para o usuário não-root, prepare o diretório persistente:
+
+```bash
+mkdir -p data
+sudo chown -R 10001:10001 data
+```
+
+O diretório `./data` é um bind mount para preservar o banco SQLite no host. Não apague esse diretório durante atualizações.
+
+Para construir e iniciar:
+
+```bash
+docker compose up -d --build
+docker compose logs -f --tail=100
+```
+
+Para atualizar uma instalação existente:
+
+```bash
+git pull origin main
+sudo chown -R 10001:10001 data
+docker compose up -d --build
+docker compose logs -f --tail=100
+```
+
+O Compose aplica limites de 0,75 CPU, 384 MB de RAM e 64 processos. Esses limites são valores iniciais conservadores; monitore o consumo real com `docker stats misters-news` e ajuste se houver reinícios por falta de memória. A coleta ocorre no intervalo definido em `POLL_INTERVAL`, padrão de 5 minutos.
 
 ## Gerenciar fontes
 

@@ -1,0 +1,32 @@
+# Segredos e configuração local
+.env
+.env.*
+!.env.example
+
+# Dados persistentes: nunca entram na imagem
+data/
+*.db
+*.db-shm
+*.db-wal
+
+# Controle de versão e automação local
+.git/
+.github/
+.gitignore
+
+# Arquivos de desenvolvimento
+.vscode/
+.idea/
+.opencode/
+.agents/
+*.log
+*.tmp
+*.swp
+.DS_Store
+
+# Artefatos
+bin/
+dist/
+build/
+coverage/
+*.out

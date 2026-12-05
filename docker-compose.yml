@@ -1,12 +1,47 @@
 services:
   misters-news:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: misters-news:latest
     container_name: misters-news
     restart: unless-stopped
+    init: true
+
     env_file:
       - .env
+
     environment:
       DATABASE_PATH: /app/data/misters-news.db
       SOURCES_PATH: /app/configs/sources.json
+
     volumes:
-      - ./data:/app/data
+      - type: bind
+        source: ./data
+        target: /app/data
+        bind:
+          create_host_path: true
+
+    # O processo não precisa gravar na camada raiz do container.
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+
+    # Reduz a superfície de ataque.
+    user: "10001:10001"
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # Limites conservadores para um serviço leve de coleta RSS.
+    cpus: 0.75
+    mem_limit: 384m
+    pids_limit: 64
+
+    # Evita crescimento ilimitado dos logs JSON do Docker.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
