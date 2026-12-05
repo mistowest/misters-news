@@ -5,7 +5,7 @@ import (
  "encoding/json"
  "fmt"
  "log"
- "os"
+ "os"\n "sync"
  "time"
 
  "github.com/mistowest/misters-news/internal/classifier"
@@ -16,7 +16,7 @@ import (
  "github.com/mistowest/misters-news/internal/storage"
 )
 
-const maxOpenGraphLookupsPerCycle = 8
+const maxOpenGraphLookupsPerCycle = 8\nconst maxConcurrentSourceFetches = 8
 
 type App struct{cfg config.Config;collector *collector.Collector;store *storage.Store;publishers map[string]*publisher.Publisher;sources []model.Source}
 func New(cfg config.Config)(*App,error){
@@ -45,10 +45,50 @@ func(a *App)Run(ctx context.Context)error{
  ticker:=time.NewTicker(a.cfg.PollInterval);defer ticker.Stop()
  for{select{case<-ctx.Done():return ctx.Err();case<-ticker.C:if err:=a.cycle(ctx);err!=nil{log.Printf("ciclo: %v",err)}}}
 }
+type sourceFetchResult struct {
+ items []model.News
+ err error
+}
+
+func (a *App) fetchSources(ctx context.Context) []sourceFetchResult {
+ results := make([]sourceFetchResult, len(a.sources))
+ jobs := make(chan int)
+ workers := maxConcurrentSourceFetches
+ if workers > len(a.sources) { workers = len(a.sources) }
+
+ var wg sync.WaitGroup
+ for worker := 0; worker < workers; worker++ {
+  wg.Add(1)
+  go func() {
+   defer wg.Done()
+   for index := range jobs {
+    results[index].items, results[index].err = a.collector.Fetch(ctx, a.sources[index])
+   }
+  }()
+ }
+
+ for index := range a.sources {
+  select {
+  case jobs <- index:
+  case <-ctx.Done():
+   close(jobs)
+   wg.Wait()
+   return results
+  }
+ }
+ close(jobs)
+ wg.Wait()
+ return results
+}
+
 func(a *App)cycle(ctx context.Context)error{
  ogLookups:=0
- for _,source:=range a.sources{
-  items,err:=a.collector.Fetch(ctx,source);if err!=nil{log.Printf("coleta %s: %v",source.Name,err);continue}
+ fetched := a.fetchSources(ctx)
+ if err := ctx.Err(); err != nil { return err }
+
+ for index,source:=range a.sources{
+  items,err:=fetched[index].items,fetched[index].err
+  if err!=nil{log.Printf("coleta %s: %v",source.Name,err);continue}
   if len(items)>source.MaxItems{items=items[:source.MaxItems]}
   added:=0
   for _,n:=range items{
