@@ -1,9 +1,15 @@
 package collector
 
 import (
- "strings"
+ "context"
  "encoding/xml"
+ "net/http"
+ "net/http/httptest"
+ "strings"
  "testing"
+ "time"
+
+ "github.com/mistowest/misters-news/internal/model"
 )
 
 func TestClean(t *testing.T) {
@@ -60,4 +66,41 @@ func TestXMLCharsetReaderRejectsUnknownEncoding(t *testing.T) {
  if _, err := xmlCharsetReader("unknown-charset", strings.NewReader("x")); err == nil {
   t.Fatal("expected unsupported charset error")
  }
+}
+
+
+func TestFetchRetriesTransientServerFailure(t *testing.T) {
+ attempts := 0
+ server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+  attempts++
+  if attempts == 1 {
+   http.Error(w, "temporary upstream failure", http.StatusServiceUnavailable)
+   return
+  }
+  w.Header().Set("Content-Type", "application/rss+xml")
+  _, _ = w.Write([]byte(`<?xml version="1.0"?><rss version="2.0"><channel><item><title>Recovered feed</title><link>https://example.com/story</link></item></channel></rss>`))
+ }))
+ defer server.Close()
+
+ collector := New(2 * time.Second)
+ items, err := collector.Fetch(context.Background(), model.Source{Name: "retry-test", URL: server.URL})
+ if err != nil { t.Fatalf("Fetch() error = %v", err) }
+ if attempts != 2 { t.Fatalf("request attempts = %d, want 2", attempts) }
+ if len(items) != 1 || items[0].Title != "Recovered feed" {
+  t.Fatalf("unexpected parsed items: %#v", items)
+ }
+}
+
+func TestFetchDoesNotRetryForbiddenResponse(t *testing.T) {
+ attempts := 0
+ server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+  attempts++
+  http.Error(w, "forbidden", http.StatusForbidden)
+ }))
+ defer server.Close()
+
+ collector := New(2 * time.Second)
+ _, err := collector.Fetch(context.Background(), model.Source{Name: "forbidden-test", URL: server.URL})
+ if err == nil { t.Fatal("Fetch() expected HTTP 403 error") }
+ if attempts != 1 { t.Fatalf("request attempts = %d, want 1", attempts) }
 }
