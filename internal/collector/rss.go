@@ -26,10 +26,66 @@ var (
  reAttr = regexp.MustCompile(`(?is)([a-z_:][-a-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))`)
 )
 
-type Collector struct { client *http.Client }
+type Collector struct {
+ client     *http.Client
+ http1Client *http.Client
+}
 
 func New(timeout time.Duration) *Collector {
- return &Collector{client: &http.Client{Timeout: timeout}}
+ // Keep the normal transport for HTTP/2, but retain an HTTP/1.1 fallback for
+ // servers that terminate HTTP/2 streams incorrectly.
+ http1Transport := &http.Transport{
+  Proxy: http.ProxyFromEnvironment,
+  TLSHandshakeTimeout: 10 * time.Second,
+  IdleConnTimeout: 90 * time.Second,
+  MaxIdleConns: 32,
+  MaxIdleConnsPerHost: 4,
+ }
+ return &Collector{
+  client: &http.Client{Timeout: timeout},
+  http1Client: &http.Client{Timeout: timeout, Transport: http1Transport},
+ }
+}
+
+// doFeedRequest retries transient network/server failures. HTTP 4xx responses
+// other than 408, 425 and 429 are treated as permanent and are not retried.
+func (c *Collector) doFeedRequest(ctx context.Context, req *http.Request) (*http.Response, error) {
+ var lastErr error
+ useHTTP1 := false
+ for attempt := 0; attempt < 3; attempt++ {
+  client := c.client
+  if useHTTP1 { client = c.http1Client }
+  response, err := client.Do(req.Clone(ctx))
+  retry := false
+  if err != nil {
+   lastErr = err
+   retry = true
+   message := strings.ToLower(err.Error())
+   if strings.Contains(message, "stream error") || strings.Contains(message, "internal_error") {
+    useHTTP1 = true
+   }
+  } else if response.StatusCode == http.StatusRequestTimeout ||
+   response.StatusCode == http.StatusTooEarly ||
+   response.StatusCode == http.StatusTooManyRequests ||
+   response.StatusCode >= http.StatusInternalServerError {
+   lastErr = fmt.Errorf("HTTP %d", response.StatusCode)
+   retry = true
+   _ = response.Body.Close()
+  } else {
+   return response, nil
+  }
+
+  if !retry || attempt == 2 || ctx.Err() != nil { break }
+  delay := time.Duration(attempt+1) * 500 * time.Millisecond
+  timer := time.NewTimer(delay)
+  select {
+  case <-ctx.Done():
+   timer.Stop()
+   return nil, ctx.Err()
+  case <-timer.C:
+  }
+ }
+ return nil, lastErr
 }
 
 type feedXML struct {
@@ -67,7 +123,7 @@ func (c *Collector) Fetch(ctx context.Context, source model.Source) ([]model.New
  if err != nil { return nil, err }
  req.Header.Set("User-Agent", "MisTers-News/1.0 (+https://github.com/mistowest/misters-news)")
  req.Header.Set("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml")
- resp, err := c.client.Do(req)
+ resp, err := c.doFeedRequest(ctx, req)
  if err != nil { return nil, fmt.Errorf("%s: %w", source.Name, err) }
  defer resp.Body.Close()
  if resp.StatusCode < 200 || resp.StatusCode >= 300 { return nil, fmt.Errorf("%s: HTTP %d", source.Name, resp.StatusCode) }
