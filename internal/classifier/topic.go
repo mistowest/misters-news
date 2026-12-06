@@ -22,7 +22,7 @@ var topicTerms = map[string][]string{
 		"cve-", "zero-day", "zero day", "ransomware", "malware", "phishing",
 		"exploit", "exploited", "botnet", "spyware", "trojan", "credential theft",
 		"data breach", "data leak", "vazamento de dados", "privilege escalation",
-		"remote code execution", "incident response", "threat intelligence",
+		"remote code execution", "incident response", "threat intelligence", "java flaw",
 		"falha de segurança", "ataque cibernético", "ataque hacker", "critical flaw",
 	},
 	"ai": {
@@ -39,7 +39,7 @@ var topicTerms = map[string][]string{
 		"developer", "desenvolvedor", "golang", "rust language", "python", "javascript",
 		"typescript", "compiler", "compilador", "open source", "open-source",
 		"developer tools", "software development", "web development", "sdk",
-		"framework", "code editor", "code review", "git repository",
+		"framework", "code editor", "code review", "git repository", "devops platforms",
 	},
 	"infrastructure": {
 		"kubernetes", "docker", "container", "devops", "cloud infrastructure",
