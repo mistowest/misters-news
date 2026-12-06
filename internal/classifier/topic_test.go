@@ -67,7 +67,7 @@ func TestGenericSecurityLanguageDoesNotOverridePublisherCategory(t *testing.T) {
 		{"Four questions to ask before comparing security platforms", "development", "cybersecurity"},
 		{"Learn the rules: The hacker mindset", "development", "development"},
 		{"Prove your AI agent guardrails work", "development", "development"},
-		{"Docker Sandboxes vs. Containers: Choosing the Right Isolation for AI Agents", "development", "development"},
+		{"Docker Sandboxes vs. Containers: Choosing the Right Isolation for AI Agents", "development", "infrastructure"},
 		{"GitLab named a Leader in The Forrester Wave: DevOps Platforms, Q4 2026", "development", "development"},
 		{"A Chart Is Four Systems in a Trench Coat", "development", "development"},
 		{"Auto-Narration Without FFmpeg", "development", "ai"},
